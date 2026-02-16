@@ -1,0 +1,28 @@
+# Core Dependencies
+streamlit==1.31.0
+psycopg2-binary==2.9.9
+sqlparse==0.4.4
+
+# Data Processing
+pandas==2.2.0
+numpy==1.26.3
+
+# Visualization
+plotly==5.18.0
+
+# AI/NLP
+openai==1.12.0
+anthropic==0.18.1
+
+# Utilities
+pyyaml==6.0.1
+python-dotenv==1.0.1
+colorama==0.4.6
+
+# Testing
+pytest==8.0.0
+pytest-cov==4.1.0
+
+# Development
+black==24.1.1
+flake8==7.0.0

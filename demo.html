@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Query Optimizer - Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #10b981;
+            color: white;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-bottom: 30px;
+        }
+        
+        .section {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 1px solid #e5e7eb;
+        }
+        
+        .section h2 {
+            color: #374151;
+            margin-bottom: 16px;
+            font-size: 1.5em;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            margin-bottom: 12px;
+            resize: vertical;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 16px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 3px solid #f3f4f6;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-left: 8px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .tips-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .tips-list li {
+            background: white;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .concepts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+        
+        .concept-card {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            border: 2px solid #e5e7eb;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .concept-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+        
+        .concept-name {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 4px;
+        }
+        
+        .api-info {
+            background: #ecfdf5;
+            border: 2px solid #10b981;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+        
+        .api-info h3 {
+            color: #059669;
+            margin-bottom: 12px;
+        }
+        
+        .api-links a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            margin-right: 20px;
+        }
+        
+        .api-links a:hover {
+            text-decoration: underline;
+        }
+        
+        .error {
+            background: #fef2f2;
+            border: 2px solid #ef4444;
+            color: #dc2626;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 AI Query Optimizer</h1>
+        <p class="subtitle">Backend API Demo - React + FastAPI Architecture</p>
+        <div class="status">✅ Backend Running on port 8000</div>
+        
+        <div class="api-info">
+            <h3>📡 API Endpoints</h3>
+            <div class="api-links">
+                <a href="http://localhost:8000/docs" target="_blank">📖 Interactive API Docs</a>
+                <a href="http://localhost:8000/api/v1/health" target="_blank">💚 Health Check</a>
+                <a href="http://localhost:8000/" target="_blank">🏠 API Root</a>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>📚 Learning Concepts</h2>
+            <button onclick="loadConcepts()">Load Learning Concepts</button>
+            <div id="concepts-result" class="concepts-grid" style="margin-top: 16px;"></div>
+        </div>
+        
+        <div class="section">
+            <h2>💡 Learning Tips</h2>
+            <button onclick="loadTips()">Get Learning Tips</button>
+            <div id="tips-result"></div>
+        </div>
+        
+        <div class="section">
+            <h2>🔍 Validate SQL Query</h2>
+            <textarea id="query-input" placeholder="Enter your SQL query here...
+Example:
+SELECT u.name, COUNT(o.id) as order_count
+FROM users u
+LEFT JOIN orders o ON u.id = o.user_id
+GROUP BY u.name
+ORDER BY order_count DESC
+LIMIT 10;"></textarea>
+            <button onclick="validateQuery()">Validate Query</button>
+            <div id="validate-result"></div>
+        </div>
+        
+        <div class="section">
+            <h2>⚡ Full Query Analysis</h2>
+            <p style="color: #666; margin-bottom: 12px;">This requires a PostgreSQL database connection.</p>
+            <textarea id="analysis-query" placeholder="Enter SQL query for full analysis..."></textarea>
+            <button onclick="analyzeQuery()">Analyze Query</button>
+            <div id="analysis-result"></div>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = 'http://localhost:8000/api/v1';
+        
+        async function loadConcepts() {
+            const resultDiv = document.getElementById('concepts-result');
+            resultDiv.innerHTML = '<div style="padding: 20px; text-align: center;">Loading...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/learning/concepts`);
+                const concepts = await response.json();
+                
+                resultDiv.innerHTML = concepts
+                    .map(concept => `
+                        <div class="concept-card" onclick="getConcept('${concept}')">
+                            <div class="concept-name">${concept}</div>
+                        </div>
+                    `)
+                    .join('');
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+        
+        async function getConcept(name) {
+            const resultDiv = document.getElementById('concepts-result');
+            resultDiv.innerHTML = '<div style="padding: 20px; text-align: center;">Loading concept details...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/learning/concept/${encodeURIComponent(name)}`);
+                const concept = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <div style="background: white; padding: 24px; border-radius: 12px; border: 2px solid #667eea;">
+                        <button onclick="loadConcepts()" style="margin-bottom: 16px;">← Back to List</button>
+                        <h3 style="color: #667eea; margin-bottom: 16px; font-size: 1.8em;">${concept.name}</h3>
+                        <div style="margin-bottom: 16px;">
+                            <h4 style="color: #374151; margin-bottom: 8px;">Simple Explanation:</h4>
+                            <p style="color: #6b7280; line-height: 1.6;">${concept.simple_explanation}</p>
+                        </div>
+                        <div style="margin-bottom: 16px;">
+                            <h4 style="color: #374151; margin-bottom: 8px;">Detailed Explanation:</h4>
+                            <p style="color: #6b7280; line-height: 1.6;">${concept.detailed_explanation}</p>
+                        </div>
+                        ${concept.example ? `
+                            <div style="margin-bottom: 16px;">
+                                <h4 style="color: #374151; margin-bottom: 8px;">Example:</h4>
+                                <pre style="background: #f9fafb; padding: 16px; border-radius: 8px; overflow-x: auto;">${concept.example}</pre>
+                            </div>
+                        ` : ''}
+                        ${concept.related_concepts && concept.related_concepts.length > 0 ? `
+                            <div>
+                                <h4 style="color: #374151; margin-bottom: 8px;">Related Concepts:</h4>
+                                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                    ${concept.related_concepts.map(rel => 
+                                        `<span style="background: #e5e7eb; padding: 6px 12px; border-radius: 6px; cursor: pointer;" onclick="getConcept('${rel}')">${rel}</span>`
+                                    ).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+        
+        async function loadTips() {
+            const resultDiv = document.getElementById('tips-result');
+            resultDiv.innerHTML = '<div class="result">Loading tips...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/learning/tips`);
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <ul class="tips-list">
+                        ${data.tips.map(tip => `<li>💡 ${tip}</li>`).join('')}
+                    </ul>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+        
+        async function validateQuery() {
+            const query = document.getElementById('query-input').value;
+            const resultDiv = document.getElementById('validate-result');
+            
+            if (!query.trim()) {
+                resultDiv.innerHTML = '<div class="error">Please enter a SQL query</div>';
+                return;
+            }
+            
+            resultDiv.innerHTML = '<div class="result">Validating query...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/query/validate?query=${encodeURIComponent(query)}`);
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <div class="result">
+                        <h3 style="color: ${data.is_valid ? '#10b981' : '#ef4444'}; margin-bottom: 12px;">
+                            ${data.is_valid ? '✅ Valid Query' : '❌ Invalid Query'}
+                        </h3>
+                        ${data.message ? `<p style="margin-bottom: 12px;">${data.message}</p>` : ''}
+                        ${data.syntax_errors && data.syntax_errors.length > 0 ? `
+                            <div style="background: #fef2f2; padding: 12px; border-radius: 8px; border-left: 4px solid #ef4444;">
+                                <h4 style="color: #dc2626; margin-bottom: 8px;">Syntax Errors:</h4>
+                                <ul style="list-style: none; padding: 0;">
+                                    ${data.syntax_errors.map(err => `<li style="margin-bottom: 4px;">• ${err}</li>`).join('')}
+                                </ul>
+                            </div>
+                        ` : ''}
+                        <pre style="margin-top: 12px; background: #f9fafb; padding: 12px; border-radius: 8px; overflow-x: auto;">${JSON.stringify(data, null, 2)}</pre>
+                    </div>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+        
+        async function analyzeQuery() {
+            const query = document.getElementById('analysis-query').value;
+            const resultDiv = document.getElementById('analysis-result');
+            
+            if (!query.trim()) {
+                resultDiv.innerHTML = '<div class="error">Please enter a SQL query</div>';
+                return;
+            }
+            
+            resultDiv.innerHTML = '<div class="result">Analyzing query... This may take a moment.</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/query/analyze`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ query: query })
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || 'Analysis failed');
+                }
+                
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <div class="result">
+                        <h3 style="color: #10b981; margin-bottom: 16px;">✅ Analysis Complete</h3>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    </div>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <strong>Error:</strong> ${error.message}
+                        <br><br>
+                        <small>Note: Full analysis requires a PostgreSQL database connection. Make sure your database is running and configured in the backend .env file.</small>
+                    </div>
+                `;
+            }
+        }
+        
+        // Load concepts on page load
+        window.addEventListener('load', () => {
+            loadConcepts();
+        });
+    </script>
+</body>
+</html>

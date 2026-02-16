@@ -1,0 +1,73 @@
+# AI Database Query Optimizer Configuration
+
+# Database Configuration
+database:
+  host: localhost
+  port: 5432
+  database: testdb
+  user: postgres
+  password: your_password_here
+  pool_size: 5
+  max_overflow: 10
+
+# AI Configuration
+ai:
+  provider: openai  # Options: openai, anthropic, local
+  model: gpt-4o-mini
+  api_key_env: OPENAI_API_KEY
+  max_tokens: 2000
+  temperature: 0.7
+  fallback_to_rules: true  # Use rule-based if API fails
+
+# Application Settings
+app:
+  title: "AI Database Query Optimizer"
+  page_icon: "🔍"
+  layout: wide
+  initial_sidebar_state: expanded
+  max_query_length: 10000
+  enable_caching: true
+  cache_ttl: 3600  # seconds
+
+# Visualization Settings
+visualization:
+  default_theme: plotly_white
+  tree_orientation: TB  # TB (top-bottom) or LR (left-right)
+  show_costs: true
+  show_row_estimates: true
+  highlight_expensive_nodes: true
+  expensive_threshold: 1000  # cost threshold
+
+# Anti-Pattern Detection
+anti_patterns:
+  check_select_star: true
+  check_missing_where: true
+  check_cartesian_joins: true
+  check_functions_in_where: true
+  check_excessive_subqueries: true
+  subquery_threshold: 3
+  warn_on_seq_scan: true
+  seq_scan_row_threshold: 10000
+
+# Optimization Settings
+optimization:
+  suggest_indexes: true
+  suggest_query_rewrites: true
+  suggest_join_order: true
+  suggest_partition: true
+  partition_row_threshold: 100000
+
+# Learning Mode
+learning:
+  default_mode: beginner  # beginner or advanced
+  show_tooltips: true
+  show_glossary: true
+  show_examples: true
+
+# Logging
+logging:
+  level: INFO  # DEBUG, INFO, WARNING, ERROR
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: logs/app.log
+  max_bytes: 10485760  # 10MB
+  backup_count: 5
